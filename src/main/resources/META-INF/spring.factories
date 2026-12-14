@@ -1,1 +1,1 @@
-org.springframework.boot.env.EnvironmentPostProcessor=ru.rs.jopds.config.DotenvEnvironmentPostProcessor
+org.springframework.boot.env.PropertySourceLoader=ru.rs.jopds.config.DotenvPropertySourceLoader

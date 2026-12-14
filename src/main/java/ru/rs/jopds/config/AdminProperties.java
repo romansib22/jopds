@@ -11,9 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "admin")
 public class AdminProperties {
-    
+
     /**
      * Пароль пользователя admin по умолчанию
      */
-    private String defaultPassword = "admin";
+    public static final String DEFAULT_PASSWORD = "admin";
+
+    private String defaultPassword = DEFAULT_PASSWORD;
 }

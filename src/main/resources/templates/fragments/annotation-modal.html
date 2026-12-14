@@ -1,0 +1,19 @@
+<!--
+  Модальное окно с аннотацией книги (fragments/annotation-modal.html).
+  Открывается кнопкой карточки с атрибутом data-annotation, закрывается элементом
+  с data-close или кликом по фону; текст аннотации загружает common.js
+-->
+<div id="annotationModal" class="modal" th:fragment="modal" xmlns:th="http://www.thymeleaf.org">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Аннотация</h2>
+            <button type="button" class="modal-close" data-close="annotationModal" aria-label="Закрыть">&times;</button>
+        </div>
+        <div class="modal-body" id="annotationContent">
+            <div class="loading">Загрузка аннотации...</div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" data-close="annotationModal">Закрыть</button>
+        </div>
+    </div>
+</div>

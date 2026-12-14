@@ -1,0 +1,12 @@
+<!--
+  Сообщения об итоге операции (fragments/messages.html): зелёное — успех, красное — ошибка.
+  Текст сообщение передаёт контроллер; показывается один раз. Не нужное странице — null
+-->
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="messages(success, error)">
+    <div th:if="${success}" class="success-message">
+        <p th:text="${success}">Операция выполнена</p>
+    </div>
+    <div th:if="${error}" class="error-message">
+        <p th:text="${error}">Ошибка</p>
+    </div>
+</th:block>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${status} + ' — ошибка — JOPDS')}"></head>
+<body>
+    <div class="container">
+        <!-- Шапка без аккаунта: страницу ошибки открывает и тот, у кого сессия истекла -->
+        <header th:replace="~{fragments/layout :: header('JOPDS - Каталог книг', ~{fragments/layout :: back-home}, null)}"></header>
+
+        <main class="main-content">
+            <div class="no-results">
+                <h2 th:text="'Ошибка ' + ${status}">Ошибка 404</h2>
+                <p>
+                    <span th:switch="${status}">
+                        <th:block th:case="${400}">Запрос не удался: проверьте адрес и данные формы.</th:block>
+                        <th:block th:case="${403}">Недостаточно прав. Обновите страницу или войдите снова.</th:block>
+                        <th:block th:case="${404}">Страница не найдена.</th:block>
+                        <th:block th:case="*">Произошла внутренняя ошибка. Попробуйте позже.</th:block>
+                    </span>
+                </p>
+                <a th:href="@{/}" class="btn btn-primary">На главную</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

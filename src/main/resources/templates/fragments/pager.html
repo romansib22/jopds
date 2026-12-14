@@ -1,0 +1,16 @@
+<!--
+  Постраничная навигация списка (fragments/pager.html).
+  Показывается, когда страниц больше одной; ссылки ведут на соседние страницы
+  с теми же параметрами запроса (pageLinks — PagerAdvice).
+-->
+<nav th:fragment="pager(page)" th:if="${page.totalPages > 1}" class="pager">
+    <a th:if="${page.hasPrevious()}" th:href="${pageLinks.forPage(page.number - 1)}" class="pager-link pager-prev">
+        ← Предыдущая
+    </a>
+    <span class="pager-status">
+        Страница <span th:text="${page.number + 1}">1</span> из <span th:text="${page.totalPages}">2</span>
+    </span>
+    <a th:if="${page.hasNext()}" th:href="${pageLinks.forPage(page.number + 1)}" class="pager-link pager-next">
+        Следующая →
+    </a>
+</nav>
