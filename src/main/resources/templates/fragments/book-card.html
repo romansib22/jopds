@@ -1,0 +1,106 @@
+<!--
+  Карточка книги в списке (fragments/book-card.html).
+
+  Куда ведут ссылки на авторов и серию, решает страница, которая показывает список:
+    authorPageId — страница автора (его книги или его серия): имена авторов — текст,
+                   серия ведёт на серию этого же автора;
+    searchQuery, searchType, fuzzySearch
+                 — результаты поиска: автор ведёт на свои книги, а оттуда кнопка
+                   «Назад» — на тот же поиск;
+    newBooksDate — новинки избранных авторов: автор ведёт на свои книги, серия —
+                   на серию первого автора книги с возвратом к новинкам.
+  Параметры, которых на странице нет, — null.
+-->
+<div class="book-card"
+     th:fragment="card(book, authorPageId, searchQuery, searchType, fuzzySearch, newBooksDate)"
+     xmlns:th="http://www.thymeleaf.org"
+     th:with="isFb2=${book.format != null and book.format.equalsIgnoreCase('fb2')},
+              firstAuthorId=${book.authors.isEmpty() ? null : book.authors[0].authorId}">
+    <div class="book-header">
+        <h3 class="book-title" th:text="${book.title}">Название</h3>
+        <div class="book-header-right">
+            <span th:if="${book.fileSize != null}"
+                  class="book-file-size"
+                  th:data-size="${book.fileSize}"
+                  style="color: #666; font-size: 14px; white-space: nowrap;">
+                <span class="formatted-size"></span> КБ
+            </span>
+            <div class="book-download-buttons">
+                <button th:if="${isFb2 and book.id != null}"
+                        th:data-book-id="${book.id}"
+                        class="btn-annotation"
+                        data-annotation
+                        title="Показать аннотацию">
+                    📄 Аннотация
+                </button>
+                <a th:if="${book.format != null and !book.format.isEmpty() and book.id != null}"
+                   th:href="@{/api/books/download(bookId=${book.id})}"
+                   class="btn-download"
+                   th:text="${book.format.toUpperCase()}">
+                    FB2
+                </a>
+                <a th:if="${isFb2 and book.id != null}"
+                   th:href="@{/api/books/download-zip(bookId=${book.id})}"
+                   class="btn-download"
+                   style="background-color: #28a745;"
+                   title="Скачать сжатый файл (.fb2.zip)">
+                    FB2.ZIP
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="book-details">
+        <div class="book-detail-row">
+            <span class="book-label">Автор:</span>
+            <span class="book-value">
+                <span th:each="author, authorIterStat : ${book.authors}">
+                    <!-- Результаты поиска: автор ведёт на свои книги, откуда есть возврат к тому же поиску -->
+                    <a th:if="${author.authorId != null and authorPageId == null and newBooksDate == null}"
+                       th:href="@{/(authorId=${author.authorId}, query=${searchQuery}, searchType=${searchType}, fuzzySearch=${fuzzySearch})}"
+                       class="author-link"
+                       th:text="${author.fullName}">Автор</a>
+                    <!-- Новинки: автор ведёт на свои книги -->
+                    <a th:if="${author.authorId != null and newBooksDate != null}"
+                       th:href="@{/(authorId=${author.authorId})}"
+                       class="author-link"
+                       th:text="${author.fullName}">Автор</a>
+                    <!-- На странице автора имена — текст: это уже его книги -->
+                    <span th:if="${author.authorId == null or authorPageId != null}"
+                          class="author-name-display"
+                          th:text="${author.fullName}">Автор</span>
+                    <span th:if="${!authorIterStat.last}">, </span>
+                </span>
+            </span>
+        </div>
+        <div class="book-detail-row" th:if="${book.series != null and !book.series.isEmpty()}">
+            <span class="book-label">Серия:</span>
+            <span class="book-value">
+                <!-- На странице автора серия раскрывается у него же, в новинках — у первого автора книги -->
+                <a th:if="${authorPageId != null}"
+                   th:href="@{/(seriesAuthorId=${authorPageId}, seriesName=${book.series})}"
+                   class="series-link"
+                   th:text="${book.series}">Серия</a>
+                <a th:if="${authorPageId == null and newBooksDate != null and firstAuthorId != null}"
+                   th:href="@{/(seriesAuthorId=${firstAuthorId}, seriesName=${book.series}, fromNewBooks=true, newBooksDate=${newBooksDate})}"
+                   class="series-link"
+                   th:text="${book.series}">Серия</a>
+                <span th:if="${authorPageId == null and (newBooksDate == null or firstAuthorId == null)}"
+                      th:text="${book.series}">Серия</span>
+            </span>
+            <span th:if="${book.seriesNumber != null}" class="book-value"
+                  th:text="'№ ' + ${book.seriesNumber}">№ 1</span>
+        </div>
+        <div class="book-detail-row" th:if="${book.genres != null and !book.genres.isEmpty()}">
+            <span class="book-label">Жанры:</span>
+            <span class="book-value" th:text="${#strings.listJoin(book.genres, ', ')}">Жанр</span>
+        </div>
+        <div class="book-detail-row">
+            <span class="book-label">Язык:</span>
+            <span class="book-value" th:text="${book.language != null ? book.language : 'не указан'}">ru</span>
+        </div>
+        <div class="book-detail-row" th:if="${book.date != null}">
+            <span class="book-label">Дата добавления:</span>
+            <span class="book-value" th:text="${#temporals.format(book.date, 'dd.MM.yyyy')}">01.01.2024</span>
+        </div>
+    </div>
+</div>

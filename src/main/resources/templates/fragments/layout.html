@@ -1,0 +1,63 @@
+<!--
+  Общие части страниц (fragments/layout.html).
+
+  head(title)                 — <head> целиком; title — заголовок вкладки, с именем приложения.
+  header(title, stats, links) — шапка страницы. Странице в ней принадлежат три вещи:
+      title  — заголовок;
+      stats  — строка под заголовком (блок header-stats: счётчик книг, ссылка «На главную»,
+               версия приложения) или null;
+      links  — блок ссылок для вошедшего пользователя (user-info) или null.
+    Куски stats и links страница передаёт своей готовой разметкой: ~{::#page-stats} выбирает
+    элемент с таким id из самого шаблона страницы.
+  catalog-header(stats)       — шапка разделов каталога: название каталога, stats и аккаунт.
+  back-home, account, logout-form — куски, которые встречаются на нескольких страницах.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">JOPDS</title>
+    <link rel="icon" th:href="@{/favicon.png}" type="image/png">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/common.js}"></script>
+</head>
+<body>
+
+<header class="header" th:fragment="header(title, stats, links)">
+    <div class="header-left">
+        <h1 th:text="${title}">Заголовок страницы</h1>
+        <th:block th:if="${stats != null}">
+            <th:block th:replace="${stats}"/>
+        </th:block>
+    </div>
+    <th:block th:if="${links != null}">
+        <th:block th:replace="${links}"/>
+    </th:block>
+</header>
+
+<!-- Шапка разделов каталога: вторая строка заголовка — страница, справа — аккаунт -->
+<th:block th:fragment="catalog-header(stats)"
+          th:replace="~{fragments/layout :: header('JOPDS - Каталог книг', ${stats}, ~{fragments/layout :: account})}"/>
+
+<!-- Строка шапки со ссылкой возврата на главную -->
+<div th:fragment="back-home" class="header-stats">
+    <a th:href="@{/}" style="color: #667eea; text-decoration: none;">← На главную</a>
+</div>
+
+<!-- Аккаунт вошедшего пользователя: имя, настройки, администрирование (для администратора) -->
+<div th:fragment="account" class="user-info">
+    <span th:text="${username}">Имя пользователя</span>
+    <a th:href="@{/settings}" class="btn btn-link" title="Настройки">
+        <span style="font-size: 18px;">⚙️</span>
+    </a>
+    <a th:if="${isAdmin}" th:href="@{/admin}" class="btn btn-link">Администрирование</a>
+    <th:block th:replace="~{fragments/layout :: logout-form}"/>
+</div>
+
+<!-- Выход — это POST-запрос, поэтому форма -->
+<form th:fragment="logout-form" th:action="@{/logout}" method="post" style="display: inline;">
+    <button type="submit" class="btn btn-link">Выйти</button>
+</form>
+
+</body>
+</html>

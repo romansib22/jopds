@@ -94,29 +94,6 @@ body {
     flex-wrap: wrap;
 }
 
-/* Карточка статистики */
-.stats-card {
-    background: white;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
-
-.stats-card h2 {
-    color: #666;
-    font-size: 20px;
-    margin-bottom: 15px;
-    font-weight: 400;
-}
-
-.book-count {
-    font-size: 48px;
-    font-weight: bold;
-    color: #667eea;
-    margin: 0;
-}
-
 /* Секция сканирования */
 .scan-section {
     background: white;
@@ -226,6 +203,46 @@ body {
     display: flex;
     flex-direction: column;
     gap: 20px;
+}
+
+/* Постраничная навигация: «предыдущая» прижата влево, «следующая» вправо,
+   номер страницы — по центру независимо от того, какие ссылки есть */
+.pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.pager:last-child {
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+.pager-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.pager-link:hover {
+    text-decoration: underline;
+}
+
+.pager-prev {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.pager-status {
+    grid-column: 2;
+    color: #666;
+}
+
+.pager-next {
+    grid-column: 3;
+    justify-self: end;
 }
 
 .book-card {
@@ -361,31 +378,6 @@ body {
     display: inline;
 }
 
-/* Иконка избранного */
-.favorite-icon {
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    margin-left: 5px;
-    cursor: pointer;
-    vertical-align: middle;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ccc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3E%3C/svg%3E");
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    transition: transform 0.2s, opacity 0.2s;
-    user-select: none;
-}
-
-.favorite-icon:hover {
-    transform: scale(1.2);
-    opacity: 0.8;
-}
-
-.favorite-icon-active {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffd700' stroke='%23ffd700' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3E%3C/svg%3E");
-}
-
 /* Кнопка избранного с иконкой */
 .btn-favorite {
     width: 32px;
@@ -456,14 +448,6 @@ body {
     margin-bottom: 5px;
 }
 
-.login-box h2 {
-    color: #666;
-    text-align: center;
-    font-size: 18px;
-    font-weight: 400;
-    margin-bottom: 30px;
-}
-
 .form-group {
     margin-bottom: 20px;
 }
@@ -489,15 +473,6 @@ body {
     border-color: #667eea;
 }
 
-.error-message {
-    background: #ffebee;
-    color: #c62828;
-    padding: 10px;
-    border-radius: 5px;
-    margin-bottom: 15px;
-    text-align: center;
-}
-
 .success-message {
     background: #e8f5e9;
     color: #2e7d32;
@@ -505,17 +480,6 @@ body {
     border-radius: 5px;
     margin-bottom: 15px;
     text-align: center;
-}
-
-.login-hint {
-    margin-top: 20px;
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-}
-
-.login-hint strong {
-    color: #667eea;
 }
 
 /* Кнопки */
@@ -678,6 +642,60 @@ body {
     font-weight: 400;
 }
 
+/* Таблица пользователей (администрирование); на узком экране превращается в карточки */
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.users-table th,
+.users-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    overflow-wrap: anywhere;
+}
+
+.users-table th {
+    background: #f5f5f5;
+    border-bottom: 2px solid #ddd;
+}
+
+.users-table form {
+    display: inline;
+}
+
+.users-table select {
+    padding: 5px;
+}
+
+.users-table .btn-link,
+.users-table .user-self-note {
+    margin-left: 10px;
+}
+
+.user-active {
+    color: green;
+}
+
+.user-inactive {
+    color: red;
+}
+
+.user-self-note {
+    color: #999;
+    font-size: 14px;
+}
+
+.btn-link.btn-danger {
+    color: red;
+}
+
+.btn-link.btn-success {
+    color: green;
+}
+
 /* Адаптивность */
 @media (max-width: 768px) {
     .search-controls {
@@ -688,10 +706,6 @@ body {
     .search-controls input[type="text"] {
         width: 100%;
         max-width: 100%;
-    }
-    
-    .books-list {
-        grid-template-columns: 1fr;
     }
     
     .header {
@@ -820,58 +834,60 @@ body {
         width: 100%;
     }
     
-    /* Адаптивность для таблицы пользователей */
-    .users-table-desktop {
-        display: block;
-    }
-    
-    .users-table-mobile {
+    /* Таблица пользователей превращается в карточки: название колонки — из data-label */
+    .users-table thead {
         display: none;
     }
-    
-    .users-table-desktop table {
-        font-size: 13px;
-    }
-    
-    .users-table-desktop th,
-    .users-table-desktop td {
-        padding: 8px !important;
-        font-size: 12px;
-    }
-    
-    .users-table-desktop select {
-        font-size: 12px;
-        padding: 4px !important;
-    }
-    
-    .users-table-desktop .btn-link {
-        font-size: 12px;
-        padding: 4px 8px;
-    }
-}
 
-/* Стили для карточек пользователей */
-.user-card {
-    background: white;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-/* По умолчанию карточки скрыты */
-.users-table-mobile {
-    display: none;
-}
-
-/* На мобильных устройствах всегда показываем карточки */
-@media (max-width: 768px) {
-    .users-table-desktop {
-        display: none !important;
+    .users-table,
+    .users-table tbody,
+    .users-table tr,
+    .users-table td {
+        display: block;
+        width: 100%;
     }
-    
-    .users-table-mobile {
-        display: block !important;
+
+    .users-table tr {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .users-table td {
+        padding: 4px 0;
+        border-bottom: none;
+    }
+
+    .users-table td[data-label]::before {
+        content: attr(data-label) ":";
+        color: #666;
+        font-weight: 600;
+        margin-right: 5px;
+    }
+
+    /* Действия — столбиком: выбор роли и кнопки на всю ширину карточки */
+    .users-table td.user-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .users-table select,
+    .users-table .btn-link {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .users-table .btn-link {
+        text-align: left;
+    }
+
+    .users-table .user-self-note {
+        margin-left: 0;
     }
 }
 
@@ -942,9 +958,13 @@ body {
 }
 
 .modal-close {
+    background: none;
+    border: none;
+    padding: 0;
     color: white;
     font-size: 32px;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
     line-height: 1;
     transition: opacity 0.3s;
@@ -979,6 +999,8 @@ body {
 .annotation-text p {
     margin: 0 0 15px 0;
     text-align: justify;
+    /* Переносы строк внутри абзаца — как в fb2 (текст выводится как текст, без <br>) */
+    white-space: pre-wrap;
 }
 
 .annotation-text p:last-child {
@@ -1003,6 +1025,7 @@ body {
 
 .error-message {
     padding: 20px;
+    margin-bottom: 15px;
     background: #ffebee;
     border-radius: 5px;
     color: #c62828;

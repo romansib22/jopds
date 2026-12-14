@@ -1,15 +1,4 @@
-spring:
-  datasource:
-    url: jdbc:h2:mem:jopds;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: false
-    properties:
-      hibernate:
-        # Диалект определяется автоматически (Hibernate 6)
-  flyway:
-    enabled: false
+# Профиль test: источник данных задаёт AbstractIntegrationTest (MariaDB в Testcontainers),
+# схема создаётся настоящими миграциями Flyway — та же, что в проде.
+# Тесты не зависят от локального .env и переменных окружения разработчика:
+# значения, на которые опираются тесты, явные (см. AbstractIntegrationTest).

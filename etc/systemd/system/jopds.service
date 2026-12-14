@@ -1,11 +1,23 @@
 [Unit]
-Description=jopds
+Description=jopds — OPDS-каталогизатор
+After=network.target mariadb.service
 
 [Service]
-#PIDFile=/var/run/jopds.pid
-Type=forking
+# Приложение работает в foreground: launch.sh запускает java через exec
+Type=simple
+# От этого пользователя работают приложение и его .env (в нём пароль от базы)
+User=jopds
+# .env читается из рабочего каталога
+WorkingDirectory=/usr/local/rs/jopds
 ExecStart=/usr/local/rs/jopds/launch.sh
-#ExecStop=/bin/kill -15 $MAINPID
+# Журнал приложения пишется в файл (каталог log должен существовать),
+# сообщения самого сервиса — в journal: journalctl -u jopds
+StandardOutput=append:/usr/local/rs/jopds/log/jopds.log
+# Упавшее приложение перезапускается через 5 секунд
+Restart=on-failure
+RestartSec=5
+# Остановка сервисом (SIGTERM) завершает Java с кодом 143 — это не сбой
+SuccessExitStatus=143
 
 [Install]
 WantedBy=multi-user.target

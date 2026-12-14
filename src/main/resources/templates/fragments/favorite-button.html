@@ -1,0 +1,16 @@
+<!--
+  Кнопка избранного в списке авторов (fragments/favorite-button.html): пустая звёздочка —
+  добавить, золотая — убрать. Отмеченность автора приходит на страницу с каталогом
+  и с разделом авторов (favoriteAuthorIds), переключает common.js
+-->
+<button th:fragment="favorite-button(author)" xmlns:th="http://www.thymeleaf.org"
+        th:with="isFavorite=${favoriteAuthorIds != null and favoriteAuthorIds.contains(author.authorId)}"
+        th:if="${author.authorId != null and username != null}"
+        class="btn-favorite"
+        th:classappend="${isFavorite} ? 'btn-favorite-remove' : 'btn-favorite-add'"
+        th:title="${isFavorite} ? 'Удалить из избранного' : 'Добавить в избранное'"
+        th:aria-label="${isFavorite} ? 'Удалить из избранного' : 'Добавить в избранное'"
+        th:data-author-id="${author.authorId}"
+        th:data-full-name="${author.fullName}"
+        data-toggle-favorite>
+</button>

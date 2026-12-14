@@ -1,178 +1,106 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Администрирование - JOPDS</title>
-    <link rel="icon" th:href="@{/favicon.png}" type="image/png">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Администрирование - JOPDS')}"></head>
 <body>
     <div class="container">
-        <header class="header">
-            <div class="header-left">
-                <h1>Администрирование</h1>
-                <div class="header-stats">
-                    <span>v<span th:text="${appVersion}">1.1.0</span></span>
-                </div>
+        <!-- Вторая строка шапки — версия приложения -->
+        <header th:replace="~{fragments/layout :: header('Администрирование', ~{::#page-stats}, ~{::#page-links})}">
+            <div id="page-stats" class="header-stats">
+                <span>v<span th:text="${appVersion}">1.2.0</span></span>
             </div>
-            <div class="user-info">
+            <div id="page-links" class="user-info">
                 <a th:href="@{/}" class="btn btn-link">Главная</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-link">Выйти</button>
-                </form>
+                <th:block th:replace="~{fragments/layout :: logout-form}"/>
             </div>
         </header>
-        
+
         <main class="main-content">
-            <div th:if="${param.success}" class="success-message">
-                <p th:text="${param.success[0] == 'created' ? 'Пользователь успешно создан' : 
-                               param.success[0] == 'role_updated' ? 'Роль пользователя обновлена' : 
-                               param.success[0] == 'deactivated' ? 'Пользователь деактивирован' : 
-                               param.success[0] == 'activated' ? 'Пользователь активирован' : 'Операция выполнена успешно'}">Успешно</p>
-            </div>
-            
-            <div th:if="${param.error}" class="error-message">
-                <p th:text="'Ошибка: ' + ${param.error[0]}">Ошибка</p>
-            </div>
-            
+            <!-- Сообщения приходят flash-атрибутами и показываются один раз -->
+            <th:block th:replace="~{fragments/messages :: messages(${success}, ${error != null ? 'Ошибка: ' + error : null})}"/>
+
             <div class="scan-section">
                 <h2>Сканирование INPX-файла</h2>
                 <p>Запустите сканирование INPX-файла для обновления каталога книг в базе данных.</p>
-                <button type="button" id="scanButton" class="btn btn-primary" onclick="startScan()">
+                <button type="button" id="scanButton" class="btn btn-primary">
                     Запустить сканирование
                 </button>
                 <div id="scanStatus" style="display: none; margin-top: 15px;"></div>
             </div>
-            
+
             <div class="results-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
                     <h2 style="margin: 0;">Список пользователей</h2>
-                    <button type="button" class="btn btn-primary" onclick="openCreateUserModal()">
+                    <button type="button" class="btn btn-primary" data-open="createUserModal">
                         Создать пользователя
                     </button>
                 </div>
-                <!-- Десктопная таблица -->
-                <div class="users-table-desktop">
-                    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-                        <thead>
-                            <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
-                                <th style="padding: 12px; text-align: left;">Логин</th>
-                                <th style="padding: 12px; text-align: left;">Роль</th>
-                                <th style="padding: 12px; text-align: left;">Описание</th>
-                                <th style="padding: 12px; text-align: left;">Статус</th>
-                                <th style="padding: 12px; text-align: left;">Действия</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="user : ${users}" style="border-bottom: 1px solid #ddd;">
-                                <td style="padding: 12px;" th:text="${user.login}">Логин</td>
-                                <td style="padding: 12px;" th:text="${user.role != null ? user.role.name : 'N/A'}">Роль</td>
-                                <td style="padding: 12px;" th:text="${user.description != null ? user.description : '-'}">Описание</td>
-                                <td style="padding: 12px;">
-                                    <span th:if="${user.isActive}" style="color: green;">Активен</span>
-                                    <span th:unless="${user.isActive}" style="color: red;">Неактивен</span>
-                                </td>
-                                <td style="padding: 12px;">
-                                    <form th:action="@{/admin/users/{login}/role(login=${user.login})}" method="post" style="display: inline;">
-                                        <select name="roleId" onchange="this.form.submit()" style="padding: 5px;">
-                                            <option value="">Изменить роль</option>
-                                            <option th:each="role : ${roles}" 
-                                                    th:value="${role.id}" 
-                                                    th:selected="${user.roleId == role.id}"
-                                                    th:text="${role.name}">Роль</option>
-                                        </select>
-                                    </form>
-                                    <form th:if="${user.isActive and (currentUserLogin == null or currentUserLogin != user.login)}" 
-                                          th:action="@{/admin/users/{login}/deactivate(login=${user.login})}" 
-                                          method="post" 
-                                          style="display: inline; margin-left: 10px;">
-                                        <button type="submit" class="btn btn-link" style="color: red;" 
-                                                onclick="return confirm('Вы уверены, что хотите деактивировать пользователя?')">
-                                            Деактивировать
-                                        </button>
-                                    </form>
-                                    <span th:if="${user.isActive and currentUserLogin != null and currentUserLogin == user.login}" 
-                                          style="color: #999; font-size: 14px; margin-left: 10px;">
-                                        (нельзя деактивировать самого себя)
-                                    </span>
-                                    <form th:unless="${user.isActive}" 
-                                          th:action="@{/admin/users/{login}/activate(login=${user.login})}" 
-                                          method="post" 
-                                          style="display: inline; margin-left: 10px;">
-                                        <button type="submit" class="btn btn-link" style="color: green;" 
-                                                onclick="return confirm('Вы уверены, что хотите активировать пользователя?')">
-                                            Активировать
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <!-- Мобильная версия (карточки) -->
-                <div class="users-table-mobile">
-                    <div th:each="user : ${users}" class="user-card">
-                        <div style="margin-bottom: 10px;">
-                            <strong style="color: #667eea; font-size: 16px;" th:text="${user.login}">Логин</strong>
-                        </div>
-                        <div style="margin-bottom: 8px;">
-                            <span style="color: #666; font-weight: 600;">Роль:</span>
-                            <span th:text="${user.role != null ? user.role.name : 'N/A'}">Роль</span>
-                        </div>
-                        <div style="margin-bottom: 8px;" th:if="${user.description != null}">
-                            <span style="color: #666; font-weight: 600;">Описание:</span>
-                            <span th:text="${user.description}">Описание</span>
-                        </div>
-                        <div style="margin-bottom: 10px;">
-                            <span style="color: #666; font-weight: 600;">Статус:</span>
-                            <span th:if="${user.isActive}" style="color: green;">Активен</span>
-                            <span th:unless="${user.isActive}" style="color: red;">Неактивен</span>
-                        </div>
-                        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
-                            <form th:action="@{/admin/users/{login}/role(login=${user.login})}" method="post">
-                                <select name="roleId" onchange="this.form.submit()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-                                    <option value="">Изменить роль</option>
-                                    <option th:each="role : ${roles}" 
-                                            th:value="${role.id}" 
-                                            th:selected="${user.roleId == role.id}"
-                                            th:text="${role.name}">Роль</option>
-                                </select>
-                            </form>
-                            <form th:if="${user.isActive and (currentUserLogin == null or currentUserLogin != user.login)}" 
-                                  th:action="@{/admin/users/{login}/deactivate(login=${user.login})}" 
-                                  method="post">
-                                <button type="submit" class="btn btn-link" style="color: red; width: 100%; text-align: left; padding: 8px 0;" 
-                                        onclick="return confirm('Вы уверены, что хотите деактивировать пользователя?')">
-                                    Деактивировать
-                                </button>
-                            </form>
-                            <span th:if="${user.isActive and currentUserLogin != null and currentUserLogin == user.login}" 
-                                  style="color: #999; font-size: 13px;">
-                                (нельзя деактивировать самого себя)
-                            </span>
-                            <form th:unless="${user.isActive}" 
-                                  th:action="@{/admin/users/{login}/activate(login=${user.login})}" 
-                                  method="post">
-                                <button type="submit" class="btn btn-link" style="color: green; width: 100%; text-align: left; padding: 8px 0;" 
-                                        onclick="return confirm('Вы уверены, что хотите активировать пользователя?')">
-                                    Активировать
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <!-- На узком экране таблица превращается в карточки (style.css);
+                     название колонки берётся из data-label -->
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Логин</th>
+                            <th scope="col">Роль</th>
+                            <th scope="col">Описание</th>
+                            <th scope="col">Статус</th>
+                            <th scope="col">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${users}">
+                            <td data-label="Логин" th:text="${user.login}">Логин</td>
+                            <td data-label="Роль" th:text="${user.roleName}">Роль</td>
+                            <td data-label="Описание" th:text="${user.description != null ? user.description : '-'}">Описание</td>
+                            <td data-label="Статус">
+                                <span th:if="${user.active}" class="user-active">Активен</span>
+                                <span th:unless="${user.active}" class="user-inactive">Неактивен</span>
+                            </td>
+                            <td class="user-actions">
+                                <form th:action="@{/admin/users/{login}/role(login=${user.login})}" method="post">
+                                    <select name="roleId" data-auto-submit aria-label="Роль пользователя">
+                                        <option value="">Изменить роль</option>
+                                        <option th:each="role : ${roles}"
+                                                th:value="${role.id}"
+                                                th:selected="${user.roleId == role.id}"
+                                                th:text="${role.name}">Роль</option>
+                                    </select>
+                                </form>
+                                <!-- Себе администратор роль сменить может, а деактивировать — нет: кнопки нет -->
+                                <form th:if="${user.active and (currentUserLogin == null or currentUserLogin != user.login)}"
+                                      th:action="@{/admin/users/{login}/deactivate(login=${user.login})}"
+                                      method="post">
+                                    <button type="submit" class="btn btn-link btn-danger"
+                                            data-confirm="Вы уверены, что хотите деактивировать пользователя?">
+                                        Деактивировать
+                                    </button>
+                                </form>
+                                <span th:if="${user.active and currentUserLogin != null and currentUserLogin == user.login}"
+                                      class="user-self-note">
+                                    (нельзя деактивировать самого себя)
+                                </span>
+                                <form th:unless="${user.active}"
+                                      th:action="@{/admin/users/{login}/activate(login=${user.login})}"
+                                      method="post">
+                                    <button type="submit" class="btn btn-link btn-success"
+                                            data-confirm="Вы уверены, что хотите активировать пользователя?">
+                                        Активировать
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </main>
     </div>
 
-    <!-- Модальное окно создания пользователя -->
-    <div id="createUserModal" class="modal" style="display: none;">
+    <!-- Модальное окно создания пользователя: открывается кнопкой с data-open,
+         закрывается — элементом с data-close или кликом по фону -->
+    <div id="createUserModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Создать пользователя</h2>
-                <span class="modal-close" onclick="closeCreateUserModal()">&times;</span>
+                <button type="button" class="modal-close" data-close="createUserModal" aria-label="Закрыть">&times;</button>
             </div>
             <form th:action="@{/admin/users/create}" method="post" id="createUserForm">
                 <div class="modal-body">
@@ -183,7 +111,7 @@
                     </div>
                     <div class="form-group">
                         <label for="password">Пароль:</label>
-                        <input type="password" id="password" name="password" required/>
+                        <input type="password" id="password" name="password" required th:attr="minlength=${passwordMinLength}"/>
                     </div>
                     <div class="form-group">
                         <label for="roleId">Роль:</label>
@@ -201,234 +129,155 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-link" onclick="closeCreateUserModal()">Отмена</button>
+                    <button type="button" class="btn btn-link" data-close="createUserModal">Отмена</button>
                     <button type="submit" class="btn btn-primary">Создать</button>
                 </div>
             </form>
         </div>
     </div>
-    
+
     <script>
         let statusCheckInterval = null;
         let wasScanning = false;
-        
-        // Проверка статуса сканирования при загрузке страницы
-        document.addEventListener('DOMContentLoaded', function() {
-            checkScanStatus();
-            checkTableOverflow();
-        });
 
-        function openCreateUserModal() {
-            const modal = document.getElementById('createUserModal');
-            if (modal) {
-                modal.style.display = 'block';
-                const loginInput = document.getElementById('login');
-                if (loginInput) {
-                    loginInput.focus();
-                }
-            }
-        }
+        document.getElementById('scanButton').addEventListener('click', startScan);
+        // Импорт мог быть запущен раньше или из другой вкладки — тогда страница следит за его ходом
+        document.addEventListener('DOMContentLoaded', checkScanStatus);
 
-        function closeCreateUserModal() {
-            const modal = document.getElementById('createUserModal');
-            if (modal) {
-                modal.style.display = 'none';
+        // Выводит статус сканирования. Текст вставляется как текст, а не как HTML:
+        // в сообщении может оказаться содержание INPX-файла или путь на диске
+        function showScanStatus(cssClass, label, text) {
+            const paragraph = document.createElement('p');
+            if (label) {
+                const caption = document.createElement('strong');
+                caption.textContent = label;
+                paragraph.append(caption, ' ' + text);
+            } else {
+                paragraph.textContent = text;
             }
-        }
-        
-        function handleScanCompleted(status) {
-            const scanButton = document.getElementById('scanButton');
+
             const scanStatus = document.getElementById('scanStatus');
+            scanStatus.replaceChildren(paragraph);
+            scanStatus.className = cssClass;
+            scanStatus.style.display = 'block';
+        }
 
-            scanButton.disabled = false;
-            scanButton.textContent = 'Запустить сканирование';
+        function hideScanStatus() {
+            const scanStatus = document.getElementById('scanStatus');
+            scanStatus.replaceChildren();
+            scanStatus.style.display = 'none';
+        }
+
+        function setScanRunning(running) {
+            const scanButton = document.getElementById('scanButton');
+            scanButton.disabled = running;
+            scanButton.textContent = running ? 'Сканирование...' : 'Запустить сканирование';
+        }
+
+        function handleScanCompleted(status) {
+            setScanRunning(false);
 
             if (status.error) {
-                scanStatus.style.display = 'block';
-                scanStatus.className = 'no-results';
-                scanStatus.innerHTML = '<p><strong>Ошибка:</strong> ' + status.error + '</p>';
+                showScanStatus('no-results', 'Ошибка:', status.error);
                 return;
             }
 
             if (status.message) {
-                scanStatus.style.display = 'block';
-                scanStatus.className = 'search-info';
-                scanStatus.innerHTML = '<p><strong>Успешно:</strong> ' + status.message + '</p>';
+                showScanStatus('search-info', 'Успешно:', status.message);
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
                 return;
             }
 
-            scanStatus.style.display = 'none';
-            scanStatus.innerHTML = '';
+            hideScanStatus();
         }
 
         function resetScanIdleState() {
-            const scanButton = document.getElementById('scanButton');
-            const scanStatus = document.getElementById('scanStatus');
-
-            scanButton.disabled = false;
-            scanButton.textContent = 'Запустить сканирование';
-            scanStatus.style.display = 'none';
-            scanStatus.innerHTML = '';
+            setScanRunning(false);
+            hideScanStatus();
         }
-        
-        // Функция проверки статуса сканирования
-        function checkScanStatus() {
-            fetch('/api/inpx/import/status')
-                .then(response => response.json())
-                .then(status => {
-                    const scanButton = document.getElementById('scanButton');
-                    const scanStatus = document.getElementById('scanStatus');
-                    const isScanning = status.scanning === true;
-                    
-                    if (isScanning) {
-                        scanButton.disabled = true;
-                        scanButton.textContent = 'Сканирование...';
-                        scanStatus.style.display = 'block';
-                        scanStatus.className = 'search-info';
-                        scanStatus.innerHTML = '<p>Идет сканирование INPX-файла. Пожалуйста, подождите...</p>';
-                        
-                        if (!statusCheckInterval) {
-                            statusCheckInterval = setInterval(checkScanStatus, 2000);
-                        }
-                    } else {
-                        if (statusCheckInterval) {
-                            clearInterval(statusCheckInterval);
-                            statusCheckInterval = null;
-                        }
 
-                        if (wasScanning) {
-                            handleScanCompleted(status);
-                        } else {
-                            resetScanIdleState();
-                        }
+        // Импорт идёт: кнопка выключена, а статус проверяется каждые две секунды, пока импорт не закончится
+        function followScanProgress() {
+            setScanRunning(true);
+            showScanStatus('search-info', null, 'Идет сканирование INPX-файла. Пожалуйста, подождите...');
+
+            if (!statusCheckInterval) {
+                statusCheckInterval = setInterval(checkScanStatus, 2000);
+            }
+        }
+
+        function checkScanStatus() {
+            getJson('/api/inpx/import/status')
+                .then(status => {
+                    if (status.scanning === true) {
+                        wasScanning = true;
+                        followScanProgress();
+                        return;
                     }
-                    
-                    wasScanning = isScanning;
+
+                    clearInterval(statusCheckInterval);
+                    statusCheckInterval = null;
+
+                    // Итог сообщаем, только если страница видела, как импорт шёл
+                    if (wasScanning) {
+                        wasScanning = false;
+                        handleScanCompleted(status);
+                    } else {
+                        resetScanIdleState();
+                    }
                 })
                 .catch(error => {
                     console.error('Ошибка при проверке статуса сканирования:', error);
                 });
         }
-        
+
         function startScan() {
-            const scanButton = document.getElementById('scanButton');
-            const scanStatus = document.getElementById('scanStatus');
-            
-            fetch('/api/inpx/import/status')
-                .then(response => response.json())
+            getJson('/api/inpx/import/status')
                 .then(status => {
+                    // Импорт уже идёт — например, запущен из другой вкладки: остаётся следить за ним
                     if (status.scanning) {
-                        scanStatus.style.display = 'block';
-                        scanStatus.className = 'search-info';
-                        scanStatus.innerHTML = '<p>Идет сканирование INPX-файла. Пожалуйста, подождите...</p>';
-                        scanButton.disabled = true;
-                        scanButton.textContent = 'Сканирование...';
                         wasScanning = true;
-                        if (!statusCheckInterval) {
-                            statusCheckInterval = setInterval(checkScanStatus, 2000);
-                        }
+                        followScanProgress();
                         return;
                     }
-                    
-                    scanButton.disabled = true;
-                    scanButton.textContent = 'Сканирование...';
-                    scanStatus.style.display = 'block';
-                    scanStatus.className = 'search-info';
-                    scanStatus.innerHTML = '<p>Запуск сканирования INPX-файла...</p>';
-                    
+
+                    setScanRunning(true);
+                    showScanStatus('search-info', null, 'Запуск сканирования INPX-файла...');
+
                     fetch('/api/inpx/import', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json'
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': getCsrfToken()
                         }
                     })
-                    .then(response => {
-                        if (!response.ok) {
-                            return response.text().then(text => {
-                                throw new Error(text || 'Ошибка при запуске сканирования');
-                            });
-                        }
-                        return response.text();
-                    })
-                    .then(data => {
-                        wasScanning = true;
-                        scanStatus.style.display = 'block';
-                        scanStatus.className = 'search-info';
-                        scanStatus.innerHTML = '<p>Идет сканирование INPX-файла. Пожалуйста, подождите...</p>';
-                        
-                        if (!statusCheckInterval) {
-                            statusCheckInterval = setInterval(checkScanStatus, 2000);
-                        }
-                        checkScanStatus();
-                    })
-                    .catch(error => {
-                        scanStatus.className = 'no-results';
-                        scanStatus.innerHTML = '<p><strong>Ошибка:</strong> ' + error.message + '</p>';
-                        scanButton.disabled = false;
-                        scanButton.textContent = 'Запустить сканирование';
-                        wasScanning = false;
-                    });
+                        .then(response => {
+                            // Отказ сервер объясняет текстом: путь к файлу не задан, импорт уже идёт
+                            if (!response.ok) {
+                                return response.text().then(text => {
+                                    throw new Error(text || 'Ошибка при запуске сканирования');
+                                });
+                            }
+                            return response.text();
+                        })
+                        .then(() => {
+                            wasScanning = true;
+                            followScanProgress();
+                            checkScanStatus();
+                        })
+                        .catch(error => {
+                            showScanStatus('no-results', 'Ошибка:', error.message);
+                            setScanRunning(false);
+                            wasScanning = false;
+                        });
                 })
                 .catch(error => {
                     console.error('Ошибка при проверке статуса:', error);
-                    scanStatus.className = 'no-results';
-                    scanStatus.innerHTML = '<p><strong>Ошибка:</strong> Не удалось проверить статус сканирования</p>';
+                    showScanStatus('no-results', 'Ошибка:', 'Не удалось проверить статус сканирования');
                 });
         }
-        
-        // Закрытие модального окна при клике вне его
-        window.addEventListener('click', function(event) {
-            const createUserModal = document.getElementById('createUserModal');
-            if (createUserModal && event.target === createUserModal) {
-                closeCreateUserModal();
-            }
-        });
-
-        // Очистка интервала при уходе со страницы
-        window.addEventListener('beforeunload', function() {
-            if (statusCheckInterval) {
-                clearInterval(statusCheckInterval);
-            }
-        });
-        
-        // Функция для проверки, влезает ли таблица на экран
-        function checkTableOverflow() {
-            const desktopTable = document.querySelector('.users-table-desktop');
-            const mobileCards = document.querySelector('.users-table-mobile');
-            
-            if (!desktopTable || !mobileCards) {
-                return;
-            }
-            
-            const table = desktopTable.querySelector('table');
-            if (!table) {
-                return;
-            }
-            
-            // Проверяем, переполняется ли таблица
-            const container = desktopTable.parentElement;
-            const tableWidth = table.scrollWidth;
-            const containerWidth = container.clientWidth;
-            
-            // Если таблица шире контейнера, показываем карточки
-            if (tableWidth > containerWidth) {
-                desktopTable.style.display = 'none';
-                mobileCards.style.display = 'block';
-            } else {
-                desktopTable.style.display = 'block';
-                mobileCards.style.display = 'none';
-            }
-        }
-        
-        // Проверяем при изменении размера окна
-        let resizeTimeout;
-        window.addEventListener('resize', function() {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(checkTableOverflow, 100);
-        });
     </script>
 </body>
 </html>
